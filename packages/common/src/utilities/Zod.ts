@@ -1,6 +1,6 @@
 import * as z from "zod"
 
-export const ulidZod = z.string().ulid()
+export const ulidZod = z.ulid()
 
 export const categoryZod = z.strictObject({
 	name: z.string(),
@@ -27,7 +27,7 @@ export const dynamicWebappConfigZod = z.object({
 	httpApiEndpoint: z.string()
 })
 
-export function zodValidate<T extends z.ZodTypeAny>(schema: T, data: any, errorMapping?: (e: z.ZodError) => Error): z.infer<T> {
+export function zodValidate<T extends z.ZodType>(schema: T, data: any, errorMapping?: (e: z.ZodError) => Error): z.infer<T> {
 	try {
 		schema.parse(data)
 		return data
