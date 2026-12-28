@@ -3,7 +3,7 @@ import { HttpApiEvent } from "../utilities/Http"
 import { Category, categoryZod, GetRoundResponse, Round, zodValidate } from "common"
 import { roundsTable } from "../utilities/Tables"
 import { ulid } from "ulid"
-import { askNova } from "../utilities/Nova"
+import { askLlm } from "../utilities/Llm"
 import { capitalize, shuffle, take } from "lodash"
 import * as z from "zod"
 
@@ -40,8 +40,8 @@ async function generateNewRound(optimus: OptimusDdbClient): Promise<Round> {
 	const numPhaseCategories = Math.floor(Math.random() * 2) + 1
 	const numRegularCategories = totalNumCategories - numPhaseCategories
 	const [regularCategoriesResponse, phraseCategoriesResponse] = await Promise.all([
-		await askNova(`Please choose ${numRegularCategories} random categories or topics that are not in ${JSON.stringify(previousCategories)}. Please choose words that really only fit into their topic. Please provide the topics as a JSON array of objects, where objects have the topic name 'name', the most closely related emoji 'emoji', and four random words related to the topic 'words'. Please output only the JSON array, with no backticks and no json label.`),
-		await askNova(`Please think of ${numPhaseCategories} keywords, where each keyword is a single word that has four two-word phrases that all contain the keyword. Please choose keywords that aren't in ${JSON.stringify(previousCategories)}. Please output it as a JSON array of objects where each object has the keyword 'name', the most closely related emoji 'emoji', and the four two-word-phrases 'phrases'. Please output only the JSON array, with no backticks and no json label.`)
+		askLlm(`Please choose ${numRegularCategories} random categories or topics that are not in ${JSON.stringify(previousCategories)}. Please choose words that really only fit into their topic. Please provide the topics as a JSON array of objects, where objects have the topic name 'name', the most closely related emoji 'emoji', and four random words related to the topic 'words'. Please output only the JSON array, with no backticks and no json label.`),
+		askLlm(`Please think of ${numPhaseCategories} keywords, where each keyword is a single word that has four two-word phrases that all contain the keyword. Please choose keywords that aren't in ${JSON.stringify(previousCategories)}. Please output it as a JSON array of objects where each object has the keyword 'name', the most closely related emoji 'emoji', and the four two-word-phrases 'phrases'. Please output only the JSON array, with no backticks and no json label.`)
 	])
 	const regularCategories = zodValidate(z.array(categoryZod), JSON.parse(regularCategoriesResponse))
 	const phraseCategories = zodValidate(

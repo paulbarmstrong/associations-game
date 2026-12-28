@@ -35,7 +35,7 @@ export class AssociationsGameStack extends cdk.Stack {
 		const httpApiFunction = new lambda_nodejs.NodejsFunction(this, "HttpApiFunction", {
 			runtime: lambda.Runtime.NODEJS_24_X,
 			entry: "../http-api/src/index.ts",
-			timeout: cdk.Duration.seconds(10)
+			timeout: cdk.Duration.seconds(29)
 		})
 		associationsGameRoundsTable.grantReadWriteData(httpApiFunction)
 		httpApiFunction.addToRolePolicy(new iam.PolicyStatement({
